@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Atelier Horizonte · Interiores 3D</title>
+  <meta name="description" content="Estúdio de design de interiores — explore o ambiente em 360°." />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./css/style.css" />
+
+  <!--
+    Import map: permite usar `import ... from 'three'` direto no navegador,
+    sem bundler. Troque a versão em UM só lugar (aqui) se quiser atualizar.
+  -->
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <!-- Palco 3D: o canvas WebGL e a camada de rótulos (CSS2DRenderer) entram aqui -->
+  <main id="stage" class="stage" aria-label="Ambiente 3D interativo. Arraste para girar."></main>
+
+  <!-- Marca (canto superior esquerdo) -->
+  <header class="brand">
+    <a href="#home" class="brand__link" aria-label="Atelier Horizonte — início">
+      <img class="brand__logo" src="./assets/img/logo.png" width="520" height="371"
+           alt="Atelier Horizonte — Design &amp; Artesanato" />
+    </a>
+  </header>
+
+  <!-- Bússola: mostra para onde está cada ponto do menu em relação à câmera -->
+  <nav class="compass" aria-label="Menu">
+    <svg class="compass__ring" viewBox="-60 -60 120 120" aria-hidden="true">
+      <circle r="44" class="compass__track" />
+      <path d="M0 -52 L5 -44 L-5 -44 Z" class="compass__needle" />
+    </svg>
+    <div class="compass__marks"></div>
+  </nav>
+
+  <!-- Controle de som (botão de ícone em vidro) -->
+  <div class="sound" id="sound">
+    <button class="sound__btn" type="button" id="sound-toggle" aria-pressed="false" aria-label="Ligar som">
+      <span class="sound__bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+    </button>
+  </div>
+
+  <p class="hint" id="hint">Arraste, role ou use ← → para girar · Shift + rolar aproxima</p>
+
+  <!-- Painéis de conteúdo — abertos quando a câmera chega no ponto do menu -->
+  <aside class="panel glass" id="panel" aria-live="polite" hidden>
+    <button class="panel__close" type="button" aria-label="Fechar painel">×</button>
+
+    <section data-panel="home">
+      <p class="panel__kicker">Design de interiores</p>
+      <h1>Espaços calmos, feitos para durar.</h1>
+      <p>Projetamos interiores com poucos materiais, muita luz e a paisagem como protagonista. Gire o ambiente para ver cada canto — os pontos no espaço levam às outras seções.</p>
+      <div class="btn-row">
+        <button class="btn btn--primary" type="button" data-action="explore">Explorar o ambiente</button>
+        <button class="btn btn--secondary" type="button" data-goto="contato">Fale conosco</button>
+      </div>
+    </section>
+
+    <section data-panel="sobre">
+      <p class="panel__kicker">Sobre o estúdio</p>
+      <h2>Menos objetos, mais atmosfera.</h2>
+      <p>Cada projeto começa pela luz natural e pela vista. A partir delas definimos a planta, a paleta e o mobiliário — sempre com materiais honestos: madeira, pedra, linho e vidro.</p>
+      <ul class="facts">
+        <li><strong>Residencial</strong><span>casas, apartamentos e refúgios</span></li>
+        <li><strong>Comercial</strong><span>lojas, escritórios e hospitalidade</span></li>
+        <li><strong>Consultoria</strong><span>paleta, iluminação e curadoria</span></li>
+      </ul>
+      <p class="sample">Texto de exemplo — substitua pelo conteúdo do seu estúdio.</p>
+    </section>
+
+    <section data-panel="contato">
+      <p class="panel__kicker">Contato</p>
+      <h2>Vamos conversar sobre o seu espaço.</h2>
+      <!--
+        Envio sem servidor próprio via FormSubmit (formsubmit.co).
+        Na PRIMEIRA mensagem, o FormSubmit manda um e-mail de ativação para
+        nocturnal.abysmus@gmail.com — clique em "Activate" e os próximos envios chegam direto.
+      -->
+      <form class="form" id="contact-form" novalidate
+            action="https://formsubmit.co/nocturnal.abysmus@gmail.com" method="POST"
+            data-email="nocturnal.abysmus@gmail.com">
+        <p class="form__to">Para <strong>nocturnal.abysmus@gmail.com</strong></p>
+        <label>Nome<input name="nome" autocomplete="name" placeholder="Seu nome" required /></label>
+        <label>Seu e-mail<input name="email" type="email" autocomplete="email" placeholder="voce@email.com" required /></label>
+        <label>Assunto<input name="assunto" placeholder="Ex.: projeto de sala de estar" /></label>
+        <label>Mensagem<textarea name="mensagem" rows="4" placeholder="Conte um pouco sobre o seu espaço…" required></textarea></label>
+        <input class="hp" type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true" />
+        <div class="btn-row">
+          <button class="btn btn--primary" type="submit">Enviar mensagem</button>
+          <button class="btn btn--secondary" type="button" data-action="copy-email">Copiar e-mail</button>
+        </div>
+        <p class="form__status" id="form-status" role="status"></p>
+      </form>
+    </section>
+  </aside>
+
+  <!-- Tela de carregamento -->
+  <div class="loader" id="loader">
+    <div class="loader__bar"><span id="loader-fill"></span></div>
+    <p id="loader-text">Carregando ambiente… 0%</p>
+    <!-- Aparece quando termina de carregar: o clique libera o som (regra dos navegadores) -->
+    <div class="loader__enter" id="loader-enter" hidden>
+      <button class="btn btn--primary" type="button" data-enter="sound">Entrar</button>
+      <button class="btn btn--secondary" type="button" data-enter="mute">Entrar sem som</button>
+      <p class="loader__note">Com áudio: locução e trilha suave</p>
+    </div>
+  </div>
+
+  <div class="toast glass" id="toast" role="status" aria-live="polite"></div>
+
+  <!-- Crédito obrigatório da licença CC BY 4.0 do modelo -->
+  <footer class="credit">
+    Modelo 3D: <a href="https://sketchfab.com/3d-models/interior-15-minimalist-panoramic-viem-5d25be96aca842f18b9cda266e20716b" target="_blank" rel="noopener">“interior (15)” por dasy444</a> · CC BY 4.0
+  </footer>
+
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>
