@@ -386,7 +386,7 @@ body {
 .loader.is-ready .loader__bar, .loader.is-ready #loader-text { display: none; }
 .loader.is-ready::before {
   content: ""; width: min(260px, 60vw); aspect-ratio: 520 / 371; margin-bottom: 8px;
-  background: url("../assets/img/logo.png") center / contain no-repeat;
+  background: url("./logo.png") center / contain no-repeat;
   filter: drop-shadow(0 0 18px rgba(232, 196, 120, .35));
   animation: fadeIn 1s var(--ease) both;
 }

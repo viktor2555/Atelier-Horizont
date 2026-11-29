@@ -9,7 +9,7 @@
  */
 export const CONFIG = {
   model: {
-    url: '/_blob/acb438b086beed57ac0158ae1b5c5d33', // versão online; no seu projeto: './assets/models/interior.glb'
+    url: './interior.glb',
     // Transformação aplicada ao grupo do modelo (os hotspots acompanham, pois são filhos dele)
     position: [0, 0, 0],
     rotationY: 0,
@@ -86,9 +86,9 @@ export const CONFIG = {
       // duckTo = quanto a trilha do site abaixa durante aquela faixa (0 = some, 1 = não abaixa).
       // Se nenhum arquivo carregar, o navegador lê o "text" abaixo com voz pt-BR.
       tracks: [
-        { url: './assets/audio/atelier-horizon.mp3', duckTo: 0.18 },  // já tem música própria
+        { url: './atelier-horizon.mp3', duckTo: 0.18 },  // já tem música própria
         // Para tocar outra locução depois, adicione aqui, ex.:
-        // { url: './assets/audio/meditacao.mp3', duckTo: 0.55 },
+        // { url: './outra-locucao.mp3', duckTo: 0.55 },
       ],
       // A locução toca UMA vez por visita; depois fica só o som ambiente (trilha + vento).
       gap: 1.5,          // pausa entre uma locução e a próxima (s)
